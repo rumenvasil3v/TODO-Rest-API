@@ -1,0 +1,13 @@
+package com.yatl;
+
+import com.yatl.util.TestSeeder;
+
+import io.javalin.Javalin;
+
+public class IntegrationTests {
+	
+	Javalin app;
+	TestSeeder seeder;
+	
+	int port = 6000;
+}

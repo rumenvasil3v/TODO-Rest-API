@@ -1,0 +1,121 @@
+package com.yatl.util;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class Database {
+	private static Database instance;
+	private Connection connection;
+	
+	String path;
+	
+	private Database(String path) {
+		this.path = path;
+		try {
+			this.connection = DriverManager.getConnection(this.path);
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+	
+	private Database(Connection conn) {
+		this.connection = conn;
+	}
+	
+	public void runMigrations() {
+		try {
+			System.out.println("Running Flyway migrations...");
+			
+			// First, check if flyway_schema_history table exists and clean it if needed
+			cleanFlywayHistory();
+			
+			// Create Flyway instance using the database connection
+			org.flywaydb.core.Flyway flyway = org.flywaydb.core.Flyway.configure()
+							.dataSource(this.path, "", "")
+							.locations("classpath:/db/migration")
+							.load();
+			
+			var result = flyway.migrate();
+			System.out.println("Migrations completed! Applied: " + result.migrationsExecuted);
+			
+			if (result.migrationsExecuted > 0) {
+				System.out.println("Applied migrations:");
+				for (var migration : result.migrations) {
+					System.out.println("  ✓ " + migration.version + " - " + migration.description);
+				}
+			} else {
+				System.out.println("No pending migrations to apply.");
+			}
+		} catch (Exception e) {
+			System.err.println("Flyway migration failed: " + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+	
+	private void cleanFlywayHistory() {
+		try {
+			// Check if flyway_schema_history table exists
+			String checkTableQuery = "SELECT name FROM sqlite_master WHERE type='table' AND name='flyway_schema_history'";
+			Statement stmt = this.connection.createStatement();
+			var rs = stmt.executeQuery(checkTableQuery);
+			
+			if (rs.next()) {
+				// Table exists, check if it only has a baseline entry
+				String countQuery = "SELECT COUNT(*) as count FROM flyway_schema_history";
+				stmt = this.connection.createStatement();
+				rs = stmt.executeQuery(countQuery);
+				
+				if (rs.next() && rs.getInt("count") == 1) {
+					// Check if it's just the baseline
+					String checkBaseline = "SELECT * FROM flyway_schema_history WHERE version_rank = 1 AND version = '0'";
+					stmt = this.connection.createStatement();
+					rs = stmt.executeQuery(checkBaseline);
+					
+					if (rs.next()) {
+						// Clear the baseline so migrations can run fresh
+						String deleteBaseline = "DELETE FROM flyway_schema_history WHERE version = '0'";
+						stmt = this.connection.createStatement();
+						stmt.executeUpdate(deleteBaseline);
+						System.out.println("Cleared existing baseline, ready for migrations.");
+					}
+				}
+			}
+			
+			stmt.close();
+		} catch (SQLException e) {
+			// Table doesn't exist yet, which is fine
+			System.out.println("Flyway schema history doesn't exist yet, will be created.");
+		}
+	}
+	
+	public static Database getInstance(Connection conn) {
+		instance = new Database(conn);
+		
+		return instance;
+	}
+	
+	public static Database getInstance(String path) {
+		if (instance == null) {
+			instance = new Database(path);
+		}
+		
+		return instance;
+	}
+	
+	public static Database getInstance() {
+		
+		if (instance == null) {
+			throw new IllegalArgumentException("Database instance not set");
+		}
+		
+		return instance;
+	}
+	
+	public Connection getConnection() {
+		return this.connection;
+	}
+}
+

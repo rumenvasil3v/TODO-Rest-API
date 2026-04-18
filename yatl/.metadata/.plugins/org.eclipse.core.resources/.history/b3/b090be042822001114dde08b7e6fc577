@@ -1,0 +1,32 @@
+package com.yatl.dao;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.yatl.model.Todo;
+import com.yatl.util.Database;
+import com.yatl.util.TestSeeder;
+
+public class TodoDaoTest {
+	
+	TodoDao todoDao;
+	
+	@BeforeEach
+	public void setUp() {
+		String url = "jdbc:sqlite::memory:";
+		TestSeeder seeder = new TestSeeder(url);
+		seeder.createTables();
+		Database.getInstance(seeder.getConnection());
+		todoDao = new TodoDao();
+	}
+	
+	@Test
+	public void testGetAllTodos() throws SQLException {
+		List<Todo> todos = new ArrayList<Todo>();
+		todoDao.getAll();
+	}
+}

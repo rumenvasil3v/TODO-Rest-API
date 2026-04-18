@@ -1,0 +1,64 @@
+package com.yatl.dao;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.yatl.model.Todo;
+import com.yatl.util.Database;
+import com.yatl.util.TestSeeder;
+
+public class TodoDaoTest {
+	
+	TodoDao todoDao;
+	
+	@BeforeEach
+	public void setUp() {
+		String url = "jdbc:sqlite::memory:";
+		TestSeeder seeder = new TestSeeder(url);
+		seeder.createTables();
+		Database.getInstance(seeder.getConnection());
+		todoDao = new TodoDao();
+	}
+	
+	@Test
+	public void testGetAllTodos() {
+		try {
+			List<Todo> todos = new ArrayList<Todo>();
+			todos = todoDao.getAll();
+			
+			String task = todos.get(2).getTitle();
+			assertEquals(4, todos.size());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+	
+	@Test
+	public void testById() {
+		try {
+			String title = todoDao.getById(1).getTitle();
+			
+			assertEquals("Learn Java", title);
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+	
+	@Test
+	public void testGetByStatus() {
+		try {
+			int length = todoDao.getByStatus(true).size();
+			
+			assertEquals(1, length);
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+}

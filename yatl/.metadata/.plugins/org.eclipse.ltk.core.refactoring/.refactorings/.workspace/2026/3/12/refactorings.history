@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Delete resource &apos;yatl/src/main/resources/db/migration/v1__create_comments_table.sql&apos;" deleteContents="false" description="Delete resource &apos;yatl/src/main/resources/db/migration/v1__create_comments_table.sql&apos;" element1="/yatl/src/main/resources/db/migration/v1__create_comments_table.sql" flags="7" id="org.eclipse.ltk.core.refactoring.delete.resources" resources="1" stamp="1774108790586"/>
+</session>

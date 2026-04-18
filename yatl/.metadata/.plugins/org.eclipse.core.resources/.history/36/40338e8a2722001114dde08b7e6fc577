@@ -1,0 +1,20 @@
+package com.yatl.dao;
+
+import org.junit.jupiter.api.BeforeEach;
+
+import com.yatl.util.Database;
+import com.yatl.util.TestSeeder;
+
+public class TodoDaoTest {
+	
+	TodoDao todoDao;
+	
+	@BeforeEach
+	public void setUp() {
+		String url = "jdbc:sqlite::memory:";
+		TestSeeder seeder = new TestSeeder(url);
+		seeder.createTables();
+		Database instance = Database.getInstance(seeder.getConnection());
+		todoDao = new TodoDao();
+	}
+}

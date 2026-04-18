@@ -1,0 +1,60 @@
+package com.yatl.util;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class TestSeeder {
+
+	/**
+	 * The connection to the database.
+	 */
+
+	Connection conn;
+
+	/**
+	 * The url to the database.
+	 */
+	String url;
+
+	public TestSeeder(String url) {
+		this.url = url;
+
+//		try {
+//			conn = DriverManager.getConnection(url);
+//			createTables();
+//		} catch (SQLException e) {
+//			e.printStackTrace();
+//		}
+	}
+
+	public void createTables() {
+		try {
+			Statement stmt = conn.createStatement();
+			stmt.execute("DROP TABLE IF EXISTS todos");
+			stmt.execute("CREATE TABLE todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, completed BOOLEAN DEFAULT 0)");
+
+			stmt.execute("INSERT INTO todos (title) VALUES ('Learn Java')");
+			stmt.execute("INSERT INTO todos (title) VALUES ('Vote for Joe')");
+			stmt.execute("INSERT INTO todos (title) VALUES ('Buy a car')");
+			stmt.execute("INSERT INTO todos (title, completed) VALUES ('Ace Joes Module', 1)");
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+
+	public Connection getConnection() {
+		return conn;
+	}
+
+	public void closeConnection() {
+		try {
+			conn.close();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+
+}

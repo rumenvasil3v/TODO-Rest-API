@@ -1,0 +1,6 @@
+package com.yatl;
+
+public class IntegrationTests {
+	
+	Javalin app;
+}

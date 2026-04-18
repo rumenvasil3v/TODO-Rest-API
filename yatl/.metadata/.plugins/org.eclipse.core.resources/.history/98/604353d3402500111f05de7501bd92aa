@@ -1,0 +1,31 @@
+package com.yatl;
+
+import com.yatl.controller.TodoController;
+import com.yatl.dao.TodoDao;
+
+import io.javalin.Javalin;
+
+public class AppConfig {
+	
+	public static Javalin startServer(int port) {
+		TodoDao todoDao = new TodoDao();
+		TodoController todoController = new TodoController(todoDao);
+		
+		Javalin app = Javalin.create(config -> {
+			config.routes.get("/todos", ctx -> {
+				String status = ctx.queryParam("status");
+				if (status != null) {
+					todoController.getTodosByStatus(ctx);
+				} else {
+					todoController.getAllTodos(ctx);
+				}
+			});
+			config.routes.get("/todos/{id}", ctx -> todoController.getTodoById(ctx));
+			config.routes.post("/todos/{id}/comments", todoController.createComment());
+			config.routes.delete("/comments/{id}", todoController.deleteComment());
+		}).start(port);
+		
+		
+		return app;
+	}
+}
